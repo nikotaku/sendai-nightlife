@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleList from '../components/ArticleList.astro';
+import { getArticles, categoryPath } from '../lib/articles';
+import { CATEGORIES, CATEGORY_KEYS, SITE } from '../site.config';
+
+const articles = await getArticles();
+const countBy = (key: string) => articles.filter((a) => a.data.category === key).length;
+---
+
+<BaseLayout>
+  <div class="page">
+    <section class="lead">
+      <h1 class="lead__title">{SITE.name}</h1>
+      <p class="lead__text">{SITE.description}</p>
+    </section>
+
+    <div class="home-grid">
+      <section aria-labelledby="latest-title">
+        <h2 id="latest-title" class="section-title">新着記事</h2>
+        <ArticleList articles={articles.slice(0, 20)} />
+      </section>
+
+      <aside class="home-categories" aria-labelledby="categories-title">
+        <h2 id="categories-title" class="section-title">カテゴリ</h2>
+        <ul>
+          {
+            CATEGORY_KEYS.map((key) => (
+              <li>
+                <a href={categoryPath(key)}>
+                  <span class="home-categories__label">{CATEGORIES[key].label}</span>
+                  <span class="home-categories__count">{countBy(key)}本</span>
+                </a>
+                <p>{CATEGORIES[key].description}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>
