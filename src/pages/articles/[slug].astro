@@ -1,0 +1,42 @@
+---
+import { getEntries, render } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { getArticles, headingProblems, showDrafts, type Article } from '../../lib/articles';
+
+export async function getStaticPaths() {
+  const articles = await getArticles();
+  return articles.map((article) => ({ params: { slug: article.id }, props: { article } }));
+}
+
+interface Props {
+  article: Article;
+}
+
+const { article } = Astro.props;
+const { Content, headings } = await render(article);
+
+const relatedEntries = await getEntries(article.data.related);
+
+// 本文の見出しがテンプレートの決まり（H1なし・H2 4〜5個・階層を飛ばさない）に合うか、
+// related に書いた記事があるか。公開する記事はビルドを止め、下書きは警告だけ出す。
+const problems = [
+  ...headingProblems(headings),
+  ...article.data.related
+    .filter((_, i) => !relatedEntries[i])
+    .map((r) => `related に書いた記事「${r.id}」がありません（src/content/articles/${r.id}.md）`),
+];
+if (problems.length > 0) {
+  const message = `記事「${article.id}」を直してください:\n- ${problems.join('\n- ')}`;
+  if (article.data.draft) console.warn(message);
+  else throw new Error(message);
+}
+
+// 本番では下書きのページを作らないので、関連記事からも外す
+const related = relatedEntries.filter(
+  (a): a is Article => Boolean(a) && (showDrafts() || !a.data.draft),
+);
+---
+
+<ArticleLayout article={article} headings={headings} related={related}>
+  <Content />
+</ArticleLayout>

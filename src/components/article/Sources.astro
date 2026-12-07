@@ -1,0 +1,72 @@
+---
+// 記事末尾の「出典・参考情報」。公式情報 → 参考記事の順。
+import { formatDate, isoDate } from '../../lib/articles';
+
+interface Props {
+  official: { name: string; url: string; checkedAt?: Date; note?: string }[];
+  references: { title: string; url: string; site?: string; checkedAt?: Date }[];
+}
+const { official, references } = Astro.props;
+---
+
+<section class="sources" aria-labelledby="sources-title">
+  <h2 id="sources-title" class="section-title">出典・参考情報</h2>
+
+  {
+    official.length > 0 && (
+      <div class="sources__group">
+        <h3 class="sources__heading">公式情報</h3>
+        <ul class="sources__list">
+          {official.map((s) => (
+            <li>
+              <a href={s.url} rel="noopener" target="_blank">
+                {s.name}
+              </a>
+              <span class="sources__url">{s.url}</span>
+              {(s.note || s.checkedAt) && (
+                <span class="sources__meta">
+                  {s.note}
+                  {s.note && s.checkedAt && '・'}
+                  {s.checkedAt && (
+                    <>
+                      <time datetime={isoDate(s.checkedAt)}>{formatDate(s.checkedAt)}</time>確認
+                    </>
+                  )}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+
+  {
+    references.length > 0 && (
+      <div class="sources__group">
+        <h3 class="sources__heading">参考記事</h3>
+        <ul class="sources__list">
+          {references.map((s) => (
+            <li>
+              <a href={s.url} rel="noopener" target="_blank">
+                {s.title}
+              </a>
+              <span class="sources__url">{s.url}</span>
+              {(s.site || s.checkedAt) && (
+                <span class="sources__meta">
+                  {s.site}
+                  {s.site && s.checkedAt && '・'}
+                  {s.checkedAt && (
+                    <>
+                      <time datetime={isoDate(s.checkedAt)}>{formatDate(s.checkedAt)}</time>確認
+                    </>
+                  )}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+</section>

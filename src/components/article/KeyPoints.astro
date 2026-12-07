@@ -1,0 +1,23 @@
+---
+// タイトル直下の「この記事の要点」。必ず3つ（content.config.ts で決めている）。
+interface Props {
+  points: readonly string[];
+}
+const { points } = Astro.props;
+---
+
+<section class="keypoints" aria-labelledby="keypoints-title">
+  <h2 id="keypoints-title" class="keypoints__title">この記事の要点</h2>
+  <ol class="keypoints__list">
+    {
+      points.map((point, i) => (
+        <li class="keypoints__item">
+          <span class="keypoints__num" aria-hidden="true">
+            {String(i + 1).padStart(2, '0')}
+          </span>
+          <p>{point}</p>
+        </li>
+      ))
+    }
+  </ol>
+</section>

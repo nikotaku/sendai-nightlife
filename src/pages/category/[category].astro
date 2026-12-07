@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleList from '../../components/ArticleList.astro';
+import { getArticles } from '../../lib/articles';
+import { CATEGORIES, CATEGORY_KEYS, type CategoryKey } from '../../site.config';
+
+export function getStaticPaths() {
+  return CATEGORY_KEYS.map((category) => ({ params: { category } }));
+}
+
+const key = Astro.params.category as CategoryKey;
+const category = CATEGORIES[key];
+const articles = (await getArticles()).filter((a) => a.data.category === key);
+---
+
+<BaseLayout title={`${category.label}の記事`} description={category.description}>
+  <div class="page">
+    <nav class="breadcrumb" aria-label="パンくずリスト">
+      <ol>
+        <li><a href="/">ホーム</a></li>
+        <li aria-current="page">{category.label}</li>
+      </ol>
+    </nav>
+    <section class="lead lead--category">
+      <p class="lead__kicker">カテゴリ</p>
+      <h1 class="lead__title">{category.label}</h1>
+      <p class="lead__text">{category.description}</p>
+    </section>
+    <ArticleList articles={articles} showCategory={false} />
+  </div>
+</BaseLayout>

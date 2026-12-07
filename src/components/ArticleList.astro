@@ -1,0 +1,39 @@
+---
+// 記事の一覧（トップ・カテゴリページ）。カードを並べず、雑誌の目次のように行で並べる。
+import {
+  articlePath,
+  categoryLabel,
+  formatDate,
+  isoDate,
+  type Article,
+} from '../lib/articles';
+
+interface Props {
+  articles: Article[];
+  showCategory?: boolean;
+}
+const { articles, showCategory = true } = Astro.props;
+---
+
+{
+  articles.length === 0 ? (
+    <p class="article-list__empty">記事は準備中です。</p>
+  ) : (
+    <ol class="article-list">
+      {articles.map((a) => (
+        <li class="article-list__item">
+          <a href={articlePath(a.id)}>
+            <span class="article-list__meta">
+              <time datetime={isoDate(a.data.updatedAt)}>{formatDate(a.data.updatedAt)}</time>
+              {showCategory && <span>{categoryLabel(a.data.category)}</span>}
+              {a.data.area && <span>{a.data.area}</span>}
+              {a.data.draft && <span class="article-list__draft">下書き</span>}
+            </span>
+            <span class="article-list__title">{a.data.title}</span>
+            <span class="article-list__desc">{a.data.description}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  )
+}

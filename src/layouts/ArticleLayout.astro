@@ -1,0 +1,83 @@
+---
+// 記事テンプレート：タイトル → 更新日 → この記事の要点（3つ）→ 目次 → 本文（H2 4〜5個）
+// → よくある質問 → 出典・参考情報 → あわせて読みたい
+import BaseLayout from './BaseLayout.astro';
+import KeyPoints from '../components/article/KeyPoints.astro';
+import TableOfContents from '../components/article/TableOfContents.astro';
+import Faq from '../components/article/Faq.astro';
+import Sources from '../components/article/Sources.astro';
+import RelatedLinks from '../components/article/RelatedLinks.astro';
+import {
+  categoryLabel,
+  categoryPath,
+  formatDate,
+  isoDate,
+  sameDay,
+  type Article,
+} from '../lib/articles';
+import { articleJsonLd } from '../lib/structuredData';
+import { SITE } from '../site.config';
+
+interface Props {
+  article: Article;
+  headings: { depth: number; slug: string; text: string }[];
+  related: Article[];
+}
+
+const { article, headings, related } = Astro.props;
+const { data } = article;
+const site = Astro.site ?? new URL(Astro.url.origin);
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.description}
+  type="article"
+  noindex={data.draft}
+  jsonLd={data.draft ? [] : articleJsonLd(article, site)}
+  publishedTime={isoDate(data.publishedAt)}
+  modifiedTime={isoDate(data.updatedAt)}
+>
+  <article class="article">
+    <nav class="breadcrumb" aria-label="パンくずリスト">
+      <ol>
+        <li><a href="/">ホーム</a></li>
+        <li><a href={categoryPath(data.category)}>{categoryLabel(data.category)}</a></li>
+        <li aria-current="page">{data.title}</li>
+      </ol>
+    </nav>
+
+    <header class="article-header">
+      {data.draft && <p class="draft-badge">下書き：本番には表示されません</p>}
+      <p class="article-header__kicker">
+        <a href={categoryPath(data.category)}>{categoryLabel(data.category)}</a>
+        {data.area && <span>{data.area}</span>}
+      </p>
+      <h1 class="article-header__title">{data.title}</h1>
+      <p class="article-header__dates">
+        <span>
+          更新日 <time datetime={isoDate(data.updatedAt)}>{formatDate(data.updatedAt)}</time>
+        </span>
+        {
+          !sameDay(data.publishedAt, data.updatedAt) && (
+            <span>
+              公開日 <time datetime={isoDate(data.publishedAt)}>{formatDate(data.publishedAt)}</time>
+            </span>
+          )
+        }
+        <span>{SITE.editor}</span>
+      </p>
+    </header>
+
+    <KeyPoints points={data.keyPoints} />
+    <TableOfContents headings={headings} />
+
+    <div class="article-body">
+      <slot />
+    </div>
+
+    <Faq items={data.faq} />
+    <Sources official={data.sources.official} references={data.sources.references} />
+    <RelatedLinks articles={related} category={data.category} />
+  </article>
+</BaseLayout>

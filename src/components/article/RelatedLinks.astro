@@ -1,0 +1,32 @@
+---
+// 記事末尾の「あわせて読みたい」：frontmatter の related に書いた記事＋同じカテゴリのページ
+import { articlePath, categoryLabel, categoryPath, type Article } from '../../lib/articles';
+
+interface Props {
+  articles: Article[];
+  category: string;
+}
+const { articles, category } = Astro.props;
+---
+
+<section class="related" aria-labelledby="related-title">
+  <h2 id="related-title" class="section-title">あわせて読みたい</h2>
+  <ul class="related__list">
+    {
+      articles.map((a) => (
+        <li>
+          <a href={articlePath(a.id)}>
+            <span class="related__cat">{categoryLabel(a.data.category)}</span>
+            <span class="related__title">{a.data.title}</span>
+          </a>
+        </li>
+      ))
+    }
+    <li>
+      <a href={categoryPath(category)}>
+        <span class="related__cat">カテゴリ</span>
+        <span class="related__title">{categoryLabel(category)}の記事をすべて見る</span>
+      </a>
+    </li>
+  </ul>
+</section>
